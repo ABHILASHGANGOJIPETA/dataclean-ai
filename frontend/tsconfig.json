@@ -15,7 +15,6 @@
   },
   "include": [
     "src",
-    "vite.config.ts",
-    "vercel.ts"
+    "vite.config.ts"
   ]
 }
