@@ -1,0 +1,39 @@
+{
+  "name": "dataclean-ai",
+  "version": "0.7.3",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5",
+    "@tanstack/react-table": "^8",
+    "lucide-react": "^0.577",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-router": "^7",
+    "recharts": "^3",
+    "clsx": "^2",
+    "tailwind-merge": "^3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "tailwindcss": "^4",
+    "typescript": "~5.9",
+    "vite": "^7",
+    "vitest": "^4"
+  }
+}

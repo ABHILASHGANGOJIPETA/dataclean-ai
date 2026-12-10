@@ -1,0 +1,45 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.local-session.json
+local-services.json
+*.pem
+*.key
+*.log
+*.pending
+
+# Environments and Python build/test artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+node_modules/
+playwright-report/
+test-results*/
+*.egg-info/
+
+# Local databases, including SQLite sidecar files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Inputs, outputs, and audit exports can all contain private values
+data/**
+!data/README.md
+*.csv
+*.tsv
+*.xls*
+*.ods
+*.parquet

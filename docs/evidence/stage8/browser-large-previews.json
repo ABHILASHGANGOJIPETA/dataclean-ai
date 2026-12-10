@@ -1,0 +1,12 @@
+[
+  {
+    "rows": 10000,
+    "elapsed_ms": 183.90320000000065,
+    "preview_response_bytes": 3350
+  },
+  {
+    "rows": 50000,
+    "elapsed_ms": 343.65840000000026,
+    "preview_response_bytes": 3374
+  }
+]

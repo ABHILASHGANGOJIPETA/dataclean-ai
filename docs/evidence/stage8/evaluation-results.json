@@ -1,0 +1,1138 @@
+[
+  {
+    "dataset": "sales-orders.csv",
+    "rows": 1000,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "completed",
+    "approvals_required": 1,
+    "detection": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "cell_correction": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [
+      [
+        "rule_product",
+        "c4",
+        29
+      ],
+      [
+        "rule_product",
+        "c4",
+        607
+      ]
+    ],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [
+        "reconcile_business_values"
+      ],
+      "selected_tools": [
+        "reconcile_business_values"
+      ],
+      "correct_tool_selections": 1,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": true,
+      "curated_parameters_correct": true,
+      "curated_risk_correct": true,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": 99.8,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 99.9333,
+      "after": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": 100.0,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_after": 100.0,
+      "resolved": 1,
+      "remaining": 6,
+      "introduced": 0
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0199,
+      "loading_dataset": 0.059,
+      "retrieving_findings": 0.0279,
+      "preparing_context": 0.2504,
+      "retrieving_memory": 0.0468,
+      "analyzing_issues": 0.0218,
+      "selecting_strategies": 0.0188,
+      "validating_recommendations": 0.0166,
+      "generating_dry_run": 0.1292,
+      "preparing_final_plan": 0.0564
+    },
+    "recorded_execution_phases_seconds": {
+      "queued": 0.0264,
+      "executing_operations": 0.0921,
+      "validating_corrections": 0.0127,
+      "reprofiling": 0.2819,
+      "preparing_reports": 0.52
+    },
+    "profile_phases_seconds": {
+      "queued": 0.0154,
+      "profiling_dataset": 0.2747
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.09523709999848506,
+      "profiling_wall": 0.4244865000000573,
+      "preview_api": 0.054410799999459414,
+      "planning_with_preview_wall": 0.7378566000006685,
+      "dry_run_preview": 0.1292,
+      "execution_validation_and_publication_wall": 1.004604499998095,
+      "execution_seconds": 0.083275,
+      "evaluation_seconds": 0.249017,
+      "complete_pdf_api": 2.7039151000026322,
+      "stored_excel_download_api": 0.06075039999996079,
+      "standard_excel_generation": 0.28315139999904204,
+      "total_observed": 5.793239899998298
+    }
+  },
+  {
+    "dataset": "sales-orders.csv",
+    "rows": 1000,
+    "mode": "mock",
+    "planning_source": "scripted",
+    "run_state": "completed",
+    "approvals_required": 1,
+    "detection": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "cell_correction": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [
+      [
+        "rule_product",
+        "c4",
+        29
+      ],
+      [
+        "rule_product",
+        "c4",
+        607
+      ]
+    ],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [
+        "reconcile_business_values"
+      ],
+      "selected_tools": [
+        "reconcile_business_values",
+        "treat_outliers"
+      ],
+      "correct_tool_selections": 1,
+      "unlabeled_operation_count": 1,
+      "curated_target_correct": true,
+      "curated_parameters_correct": true,
+      "curated_risk_correct": true,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": 99.8,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 99.9333,
+      "after": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": 100.0,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_after": 100.0,
+      "resolved": 1,
+      "remaining": 6,
+      "introduced": 0
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0112,
+      "loading_dataset": 0.0312,
+      "retrieving_findings": 0.0144,
+      "preparing_context": 0.093,
+      "retrieving_memory": 0.0437,
+      "analyzing_issues": 0.0149,
+      "selecting_strategies": 0.0159,
+      "validating_recommendations": 0.0142,
+      "generating_dry_run": 0.0962,
+      "preparing_final_plan": 0.043
+    },
+    "recorded_execution_phases_seconds": {
+      "queued": 0.0454,
+      "executing_operations": 0.1264,
+      "validating_corrections": 0.0207,
+      "reprofiling": 0.4218,
+      "preparing_reports": 0.5148
+    },
+    "profile_phases_seconds": {
+      "queued": 0.0527,
+      "profiling_dataset": 0.5977
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.07999909999853116,
+      "profiling_wall": 0.7863462999994226,
+      "preview_api": 0.09757209999952465,
+      "planning_with_preview_wall": 0.4726489999993646,
+      "dry_run_preview": 0.0962,
+      "execution_validation_and_publication_wall": 1.215394799997739,
+      "execution_seconds": 0.113673,
+      "evaluation_seconds": 0.369623,
+      "complete_pdf_api": 0.965097300002526,
+      "stored_excel_download_api": 0.0352247000009811,
+      "standard_excel_generation": 0.2806195999983174,
+      "total_observed": 4.299706600002537
+    }
+  },
+  {
+    "dataset": "hr-shifts.xlsx",
+    "rows": 1024,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "completed",
+    "approvals_required": 1,
+    "detection": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "cell_correction": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [
+      [
+        "hidden_missing_candidate",
+        "c2",
+        311
+      ],
+      [
+        "hidden_missing_candidate",
+        "c2",
+        47
+      ]
+    ],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [
+        "normalize_missing_markers"
+      ],
+      "selected_tools": [
+        "normalize_missing_markers"
+      ],
+      "correct_tool_selections": 1,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": true,
+      "curated_parameters_correct": true,
+      "curated_risk_correct": true,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 100.0,
+      "after": {
+        "completeness": 99.9023,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_after": 99.9511,
+      "resolved": 1,
+      "remaining": 1,
+      "introduced": 1
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0151,
+      "loading_dataset": 0.2193,
+      "retrieving_findings": 0.0295,
+      "preparing_context": 0.0603,
+      "retrieving_memory": 0.0243,
+      "analyzing_issues": 0.0107,
+      "selecting_strategies": 0.0126,
+      "validating_recommendations": 0.0106,
+      "generating_dry_run": 0.0427,
+      "preparing_final_plan": 0.0292
+    },
+    "recorded_execution_phases_seconds": {
+      "queued": 0.0331,
+      "executing_operations": 0.0508,
+      "validating_corrections": 0.0113,
+      "reprofiling": 0.1713,
+      "preparing_reports": 0.9865
+    },
+    "profile_phases_seconds": {
+      "queued": 0.0137,
+      "profiling_dataset": 0.2905
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.36233740000170656,
+      "profiling_wall": 0.4423891999977059,
+      "preview_api": 0.4391681000015524,
+      "planning_with_preview_wall": 0.5668688000005204,
+      "dry_run_preview": 0.0427,
+      "execution_validation_and_publication_wall": 1.3167151999987254,
+      "execution_seconds": 0.041881,
+      "evaluation_seconds": 0.096716,
+      "complete_pdf_api": 0.8426331999980903,
+      "stored_excel_download_api": 0.031019099998957245,
+      "standard_excel_generation": 0.18217250000088825,
+      "total_observed": 4.742842799998471
+    }
+  },
+  {
+    "dataset": "banking-postings.xlsx",
+    "rows": 10000,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "completed",
+    "approvals_required": 1,
+    "detection": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "cell_correction": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [
+      [
+        "rule_type",
+        "c2",
+        71
+      ],
+      [
+        "rule_type",
+        "c2",
+        8781
+      ]
+    ],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [
+        "convert_numeric"
+      ],
+      "selected_tools": [
+        "convert_numeric"
+      ],
+      "correct_tool_selections": 1,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": true,
+      "curated_parameters_correct": true,
+      "curated_risk_correct": true,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 99.98,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 99.9933,
+      "after": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 100.0,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_after": 100.0,
+      "resolved": 2,
+      "remaining": 1,
+      "introduced": 0
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0138,
+      "loading_dataset": 1.3991,
+      "retrieving_findings": 0.0573,
+      "preparing_context": 0.3233,
+      "retrieving_memory": 0.0365,
+      "analyzing_issues": 0.0135,
+      "selecting_strategies": 0.0158,
+      "validating_recommendations": 0.0146,
+      "generating_dry_run": 0.2612,
+      "preparing_final_plan": 0.0409
+    },
+    "recorded_execution_phases_seconds": {
+      "queued": 0.064,
+      "executing_operations": 0.4082,
+      "validating_corrections": 0.0117,
+      "reprofiling": 0.9309,
+      "preparing_reports": 6.8948
+    },
+    "profile_phases_seconds": {
+      "queued": 0.015,
+      "profiling_dataset": 2.3377
+    },
+    "timings_seconds": {
+      "ingestion_wall": 1.6306516000004194,
+      "profiling_wall": 2.48888739999893,
+      "preview_api": 1.112068399997952,
+      "planning_with_preview_wall": 2.2808800999991945,
+      "dry_run_preview": 0.2612,
+      "execution_validation_and_publication_wall": 8.396057499998278,
+      "execution_seconds": 0.388894,
+      "evaluation_seconds": 0.894658,
+      "complete_pdf_api": 0.9890369999993709,
+      "stored_excel_download_api": 0.06297199999971781,
+      "standard_excel_generation": 1.0419413999989047,
+      "total_observed": 19.805916599998454
+    }
+  },
+  {
+    "dataset": "education-enrollment.xlsx",
+    "rows": 257,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "completed",
+    "approvals_required": 1,
+    "detection": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "cell_correction": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [
+      [
+        "rule_regex",
+        "c2",
+        13
+      ],
+      [
+        "rule_regex",
+        "c2",
+        57
+      ]
+    ],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [
+        "normalize_dates"
+      ],
+      "selected_tools": [
+        "normalize_dates"
+      ],
+      "correct_tool_selections": 1,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": true,
+      "curated_parameters_correct": true,
+      "curated_risk_correct": true,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 99.2218,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 99.7406,
+      "after": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 100.0,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_after": 100.0,
+      "resolved": 2,
+      "remaining": 3,
+      "introduced": 0
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0209,
+      "loading_dataset": 0.1322,
+      "retrieving_findings": 0.0331,
+      "preparing_context": 0.0722,
+      "retrieving_memory": 0.0354,
+      "analyzing_issues": 0.0135,
+      "selecting_strategies": 0.0139,
+      "validating_recommendations": 0.0122,
+      "generating_dry_run": 0.0397,
+      "preparing_final_plan": 0.0333
+    },
+    "recorded_execution_phases_seconds": {
+      "queued": 0.0605,
+      "executing_operations": 0.0693,
+      "validating_corrections": 0.0196,
+      "reprofiling": 0.0999,
+      "preparing_reports": 0.4682
+    },
+    "profile_phases_seconds": {
+      "queued": 0.0146,
+      "profiling_dataset": 0.114
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.12064590000227327,
+      "profiling_wall": 0.2670572999995784,
+      "preview_api": 0.15073909999773605,
+      "planning_with_preview_wall": 0.5304111000004923,
+      "dry_run_preview": 0.0397,
+      "execution_validation_and_publication_wall": 0.7961589000005915,
+      "execution_seconds": 0.050403,
+      "evaluation_seconds": 0.044915,
+      "complete_pdf_api": 0.7724797000009858,
+      "stored_excel_download_api": 0.029552500000136206,
+      "standard_excel_generation": 0.06449639999846113,
+      "total_observed": 3.2062881000019843
+    }
+  },
+  {
+    "dataset": "inventory-ledger.csv",
+    "rows": 50000,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "completed",
+    "approvals_required": 1,
+    "detection": {
+      "tp": 22,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "cell_correction": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "duplicate_removal": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [
+      [
+        "exact_duplicate",
+        null,
+        12162
+      ],
+      [
+        "exact_duplicate",
+        null,
+        14553
+      ],
+      [
+        "exact_duplicate",
+        null,
+        16943
+      ],
+      [
+        "exact_duplicate",
+        null,
+        26626
+      ],
+      [
+        "exact_duplicate",
+        null,
+        27568
+      ],
+      [
+        "exact_duplicate",
+        null,
+        33388
+      ],
+      [
+        "exact_duplicate",
+        null,
+        35575
+      ],
+      [
+        "exact_duplicate",
+        null,
+        3655
+      ],
+      [
+        "exact_duplicate",
+        null,
+        39599
+      ],
+      [
+        "exact_duplicate",
+        null,
+        47565
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49559
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49989
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49990
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49991
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49992
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49993
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49994
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49995
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49996
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49997
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49998
+      ],
+      [
+        "exact_duplicate",
+        null,
+        49999
+      ]
+    ],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [
+        "resolve_duplicates"
+      ],
+      "selected_tools": [
+        "resolve_duplicates"
+      ],
+      "correct_tool_selections": 1,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": null,
+      "curated_parameters_correct": null,
+      "curated_risk_correct": null,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 99.956,
+        "validity": null,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 99.978,
+      "after": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_after": 100.0,
+      "resolved": 2,
+      "remaining": 31,
+      "introduced": 1
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0122,
+      "loading_dataset": 0.1774,
+      "retrieving_findings": 0.3915,
+      "preparing_context": 2.3298,
+      "retrieving_memory": 0.0547,
+      "analyzing_issues": 0.0134,
+      "selecting_strategies": 0.0717,
+      "validating_recommendations": 0.0139,
+      "generating_dry_run": 0.6469,
+      "preparing_final_plan": 0.0359
+    },
+    "recorded_execution_phases_seconds": {
+      "queued": 0.1406,
+      "executing_operations": 1.9928,
+      "validating_corrections": 0.0124,
+      "reprofiling": 6.7042,
+      "preparing_reports": 9.0672
+    },
+    "profile_phases_seconds": {
+      "queued": 0.0115,
+      "profiling_dataset": 6.1167
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.23276009999972302,
+      "profiling_wall": 6.228107999999338,
+      "preview_api": 0.4360665999993216,
+      "planning_with_preview_wall": 3.8545279999998456,
+      "dry_run_preview": 0.6469,
+      "execution_validation_and_publication_wall": 18.00781260000076,
+      "execution_seconds": 1.972917,
+      "evaluation_seconds": 6.664591,
+      "complete_pdf_api": 1.3925024000018311,
+      "stored_excel_download_api": 0.08880479999788804,
+      "standard_excel_generation": 7.4153831000003265,
+      "total_observed": 39.26311969999733
+    }
+  },
+  {
+    "dataset": "general-review.xlsx",
+    "rows": 120,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "needs_review",
+    "approvals_required": 0,
+    "detection": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "cell_correction": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [
+      [
+        "ambiguous_date",
+        "c2",
+        42
+      ]
+    ],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [],
+      "selected_tools": [],
+      "correct_tool_selections": 0,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": null,
+      "curated_parameters_correct": null,
+      "curated_risk_correct": null,
+      "expected_deferrals": 1,
+      "observed_deferrals": 1
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 100.0,
+      "after": null,
+      "overall_after": null,
+      "resolved": null,
+      "remaining": null,
+      "introduced": null
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0205,
+      "loading_dataset": 0.0969,
+      "retrieving_findings": 0.0295,
+      "preparing_context": 0.0691,
+      "retrieving_memory": 0.0322,
+      "analyzing_issues": 0.0129,
+      "selecting_strategies": 0.0159,
+      "validating_recommendations": 0.0339,
+      "preparing_final_plan": 0.0296
+    },
+    "recorded_execution_phases_seconds": null,
+    "profile_phases_seconds": {
+      "queued": 0.0138,
+      "profiling_dataset": 0.0875
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.09811569999874337,
+      "profiling_wall": 0.24629710000226623,
+      "preview_api": 0.10543230000257608,
+      "planning_with_preview_wall": 0.4841110999986995,
+      "dry_run_preview": null,
+      "total_observed": 1.191058399999747
+    }
+  },
+  {
+    "dataset": "general-clean-control.csv",
+    "rows": 128,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "needs_review",
+    "approvals_required": 0,
+    "detection": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "cell_correction": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [],
+      "selected_tools": [],
+      "correct_tool_selections": 0,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": null,
+      "curated_parameters_correct": null,
+      "curated_risk_correct": null,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 100.0,
+      "after": null,
+      "overall_after": null,
+      "resolved": null,
+      "remaining": null,
+      "introduced": null
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0222,
+      "loading_dataset": 0.05,
+      "retrieving_findings": 0.0277,
+      "preparing_context": 0.1106,
+      "retrieving_memory": 0.0472,
+      "analyzing_issues": 0.0175,
+      "selecting_strategies": 0.0243,
+      "validating_recommendations": 0.045,
+      "preparing_final_plan": 0.0555
+    },
+    "recorded_execution_phases_seconds": null,
+    "profile_phases_seconds": {
+      "queued": 0.0225,
+      "profiling_dataset": 0.1012
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.08419320000029984,
+      "profiling_wall": 0.2458638999996765,
+      "preview_api": 0.05112910000025295,
+      "planning_with_preview_wall": 0.5658044999981939,
+      "dry_run_preview": null,
+      "total_observed": 1.1561583000002429
+    }
+  },
+  {
+    "dataset": "general-clean-control.xlsx",
+    "rows": 128,
+    "mode": "auto",
+    "planning_source": "deterministic",
+    "run_state": "needs_review",
+    "approvals_required": 0,
+    "detection": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "cell_correction": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "duplicate_removal": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "unnecessary_cell_edits": 0,
+    "incorrect_values_on_expected_cells": 0,
+    "unexpected_structure": [],
+    "expected_detection_labels": [],
+    "missed_detection_labels": [],
+    "unexpected_detection_labels": [],
+    "planning": {
+      "expected_tools": [],
+      "selected_tools": [],
+      "correct_tool_selections": 0,
+      "unlabeled_operation_count": 0,
+      "curated_target_correct": null,
+      "curated_parameters_correct": null,
+      "curated_risk_correct": null,
+      "expected_deferrals": 0,
+      "observed_deferrals": 0
+    },
+    "source_preserved": true,
+    "audit_integrity": true,
+    "quality": {
+      "before": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": null,
+        "consistency": null,
+        "integrity": null,
+        "accuracy": null
+      },
+      "overall_before": 100.0,
+      "after": null,
+      "overall_after": null,
+      "resolved": null,
+      "remaining": null,
+      "introduced": null
+    },
+    "recorded_plan_phases_seconds": {
+      "queued": 0.0176,
+      "loading_dataset": 0.0747,
+      "retrieving_findings": 0.0203,
+      "preparing_context": 0.0903,
+      "retrieving_memory": 0.0401,
+      "analyzing_issues": 0.0126,
+      "selecting_strategies": 0.0174,
+      "validating_recommendations": 0.0366,
+      "preparing_final_plan": 0.0556
+    },
+    "recorded_execution_phases_seconds": null,
+    "profile_phases_seconds": {
+      "queued": 0.0131,
+      "profiling_dataset": 0.0833
+    },
+    "timings_seconds": {
+      "ingestion_wall": 0.13784089999899152,
+      "profiling_wall": 0.1774401000002399,
+      "preview_api": 0.06679609999991953,
+      "planning_with_preview_wall": 0.431216900000436,
+      "dry_run_preview": null,
+      "total_observed": 1.0540135000010196
+    }
+  }
+]

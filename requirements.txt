@@ -1,0 +1,30 @@
+# Data processing
+numpy>=2.2,<3
+pandas>=2.2.3,<3
+openpyxl>=3.1.5,<4
+rapidfuzz==3.14.3
+
+# Schemas and configuration
+pydantic>=2.10,<3
+python-dotenv>=1.0,<2
+
+# Optional cloud providers (client libraries only)
+google-genai>=3.8,<4
+httpx2>=2,<3
+groq>=0.13,<2
+astrapy>=2,<3
+# AstraPy pulls in IPython; its inline backend needs Matplotlib at import time.
+matplotlib>=3.10,<4
+reportlab>=4.4,<5
+
+# API, upload support, and dashboard
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.20,<1
+streamlit>=1.68,<2
+plotly>=6,<7
+
+# Testing
+pytest>=8.3,<10
+httpx>=0.28,<1
+pypdf>=6,<7
