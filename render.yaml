@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dataclean-ai-demo-api
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements-hosted.txt
+    startCommand: python -m uvicorn apps.hosted:application --factory --host 0.0.0.0 --port "$PORT" --workers 1 --limit-concurrency 24 --no-access-log --no-proxy-headers
+    healthCheckPath: /health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: PYTHONPATH
+        value: src
+      - key: PYTHON_VERSION
+        value: "3.13.14"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: DATACLEAN_DEMO_ORIGIN
+        sync: false
+      - key: DATACLEAN_DEMO_HOST
+        sync: false

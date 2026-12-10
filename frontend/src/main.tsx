@@ -4,7 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight, BarChart3, Bot, ChevronRight, Database, Download, Layers, Menu, Moon, Settings2, ShieldCheck, Sparkles, Sun, Workflow } from 'lucide-react'
-import { type Dataset, type Run, type Row, url, useApi, activeJob } from './api'
+import { type Dataset, type Run, type Row, url, useApi, activeJob, hostedDemo } from './api'
+import { HostedGate } from './hosted'
 import { Details, Evidence, JobStatus, QueryState, words } from './ui'
 import { Overview, Datasets, Quality } from './data-pages'
 import { Recommendations, Cleaning } from './workflow'
@@ -71,7 +72,7 @@ function Shell() {
       <Button variant="subtle" className="settings" onClick={() => setSettings(!settings)} aria-expanded={settings} aria-label="System settings"><Settings2 size={19}/><span>System settings</span></Button>
     </aside>
     <div className="body"><header className="topbar"><div className="crumb"><Button variant="subtle" size="icon" aria-label="Toggle sidebar" aria-pressed={collapsed} onClick={() => setCollapsed(!collapsed)}><Menu size={20}/></Button><span>Workspace</span><ChevronRight size={15}/><strong>{current[1]}</strong></div>
-      <div className="top-actions"><Button variant="subtle" className="connection" onClick={() => void health.refetch()} aria-label="Refresh backend status"><i className={health.isError || datasets.isError ? 'offline' : health.data ? 'online' : ''}/>{health.isError || datasets.isError ? 'Disconnected' : health.data ? 'Local backend' : 'Connecting'}</Button>
+      <div className="top-actions"><Button variant="subtle" className="connection" onClick={() => void health.refetch()} aria-label="Refresh backend status"><i className={health.isError || datasets.isError ? 'offline' : health.data ? 'online' : ''}/>{health.isError || datasets.isError ? 'Disconnected' : health.data ? (hostedDemo ? 'Public demo' : 'Local backend') : 'Connecting'}</Button>
       <Button variant="subtle" size="icon" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => { localStorage.setItem('dataclean-theme', dark ? 'light' : 'dark'); setDark(!dark) }}>{dark ? <Sun size={19}/> : <Moon size={19}/>}</Button></div></header>
     <main id="main" tabIndex={-1}><div className="page-head"><div><h1>{current[1]}</h1><p>{current[3]}</p></div>{current[0] === '/' && <Link to="/datasets" className={buttonClass('primary')}>Upload dataset <ArrowUpRight size={17}/></Link>}</div>
     {settings && <Details title="System settings and AI engine"><QueryState query={providers}/><QueryState query={storage}/>{providers.data && <Evidence data={providers.data}/>}
@@ -91,4 +92,4 @@ function Shell() {
 }
 function PageScope({ id, children }: { id: string; children: ReactNode }) { return <div className="stack" key={id}>{children}</div> }
 const query = new QueryClient({ defaultOptions: { queries: { staleTime: 3000, retry: false, refetchOnWindowFocus: true } } })
-createRoot(document.getElementById('root')!).render(<QueryClientProvider client={query}><HashRouter><Shell/></HashRouter></QueryClientProvider>)
+createRoot(document.getElementById('root')!).render(<QueryClientProvider client={query}><HashRouter>{hostedDemo ? <HostedGate><Shell/></HostedGate> : <Shell/>}</HashRouter></QueryClientProvider>)

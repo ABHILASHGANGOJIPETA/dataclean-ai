@@ -1,9 +1,15 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
+import { hostedHeaders } from './hosted-headers'
 
 export default defineConfig({
   plugins: [react(), tailwind()],
+  preview: {
+    host: '127.0.0.1', strictPort: true,
+    headers: process.env.DATACLEAN_DEMO_DEV_BACKEND ? hostedHeaders : undefined,
+    proxy: { '/api': { target: process.env.DATACLEAN_DEMO_DEV_BACKEND || 'http://127.0.0.1:8501', changeOrigin: true } },
+  },
   build: {
     rollupOptions: {
       output: {

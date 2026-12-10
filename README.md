@@ -4,6 +4,8 @@ Recurring spreadsheet cleanup can introduce inconsistent fixes and leave analyst
 
 ## Current status
 
+The optional public demo configuration and deployment approval checklist are documented in the [hosted demo guide](docs/HOSTED_DEMO.md).
+
 Development is complete. Stage 8 and the final local portfolio release were approved on December 10, 2026. The accepted scope covers local verification and simulated provider checks. **Final live verification for Gemini, Groq and Astra DB remains pending.**
 
 Python and FastAPI control data access, profiling, planning, approvals, execution, audit and exports. React and TypeScript provide the analyst workspace in the approved Petrol Teal & Soft Sage theme. Streamlit remains available as a fallback.

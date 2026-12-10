@@ -30,6 +30,12 @@ from data_cleaning_agent.storage.ledger import LedgerError
 from data_cleaning_agent.storage.rule_memory import RuleMemory
 
 MESSAGES = {
+    "demo_sessions_full": "The demo is at capacity. Try again later.",
+    "demo_rate_limit": "The demo request limit was reached. Wait a minute before retrying.",
+    "demo_session_expired": "The temporary workspace expired or the service restarted. Start a new session.",
+    "demo_offline_only": "The public demo uses deterministic planning only.",
+    "demo_worksheet_limit": "Each worksheet must fit within 300 data rows and 12 columns. Use at most four worksheets.",
+    "demo_embedded_workbook_content": "The public demo accepts workbooks without embedded images, objects or controls.",
     "business_report_not_ready": "This report does not have enough recorded evidence yet. Check report availability for this run.",
     "business_report_busy": "Another report is being generated. Wait a moment and try again.",
     "business_report_failed": "The report could not be generated. Try again or download the technical JSON for this run.",
@@ -105,7 +111,7 @@ class RequestLimit:
         await self.app(scope, bounded, send)
 
 
-def create_app(root: Path | None = None, *, allow_live=None, allow_cloud=None, live_factory=None):
+def create_app(root: Path | None = None, *, allow_live=None, allow_cloud=None, live_factory=None, hosted=False):
     @asynccontextmanager
     async def lifespan(app):
         app.state.service = Application(
@@ -119,15 +125,20 @@ def create_app(root: Path | None = None, *, allow_live=None, allow_cloud=None, l
         finally:
             app.state.service.close()
 
-    app = FastAPI(title="Explainable Data Cleaning", version=VERSION, lifespan=lifespan)
-    app.add_middleware(RequestLimit)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"] + (["testserver"] if root else []))
+    app = FastAPI(title="Explainable Data Cleaning", version=VERSION, lifespan=None if hosted else lifespan,
+                  docs_url=None if hosted else "/docs", redoc_url=None if hosted else "/redoc",
+                  openapi_url=None if hosted else "/openapi.json", redirect_slashes=not hosted)
+    if not hosted:
+        app.add_middleware(RequestLimit)
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"] + (["testserver"] if root else []))
     bearer = HTTPBearer(auto_error=False)
 
     def service(request: Request):
-        return request.app.state.service
+        return request.state.demo_service if hosted else request.app.state.service
 
     def authenticate(request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
+        if hosted:
+            return request.state.demo_authority
         return service(request).catalog.identity(credentials.credentials if credentials else None)
 
     User = Annotated[Authority, Depends(authenticate)]
@@ -198,12 +209,14 @@ def create_app(root: Path | None = None, *, allow_live=None, allow_cloud=None, l
         return svc.storage(user)
 
     @app.get("/system/capabilities", tags=["System"])
-    def capabilities(user: User):
+    def capabilities(user: User, svc: Svc):
         from data_cleaning_agent.cleaning.registry import REGISTRY
 
-        return {"version": VERSION, "formats": ["csv", "xlsx"], "upload_limit_bytes": UPLOAD_LIMIT,
-                "row_limit": 100000, "column_limit": 256, "workers": 2, "local_queue_capacity": 4,
-                "modes": ["manual", "mock", "live"], "tools": [
+        limits = svc.datasets.limits
+        return {"version": VERSION, "formats": ["csv", "xlsx"], "upload_limit_bytes": limits.bytes,
+                "row_limit": limits.rows, "column_limit": limits.columns, "workers": 1 if hosted else 2,
+                "local_queue_capacity": 1 if hosted else 4,
+                "modes": ["auto", "manual"] if hosted else ["manual", "mock", "live"], "tools": [
                     {"id": key, "description": tool.description, "risk": tool.risk.value,
                      "parameter_schema": tool.parameters.model_json_schema()} for key, tool in REGISTRY.items()
                 ]}

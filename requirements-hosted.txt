@@ -1,0 +1,12 @@
+# Public demo excludes provider SDKs, Streamlit and test tooling.
+numpy>=2.2,<3
+pandas>=2.2.3,<3
+openpyxl>=3.1.5,<4
+rapidfuzz==3.14.3
+defusedxml>=0.7,<1
+pydantic>=2.10,<3
+python-dotenv>=1.0,<2
+matplotlib>=3.10,<4
+reportlab>=4.4,<5
+fastapi>=0.115,<1
+uvicorn>=0.34,<1

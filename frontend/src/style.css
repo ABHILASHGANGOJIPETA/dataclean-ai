@@ -194,3 +194,4 @@ footer span { margin-left:9px; }
   .context,.panel { padding:11px; }
   .chart { height:195px; }
 }
+.demo-gate { max-width: 46rem; margin: 8vh auto; padding: 1rem; }

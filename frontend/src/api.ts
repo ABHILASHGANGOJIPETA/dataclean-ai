@@ -35,9 +35,16 @@ export interface History {
   rollback: { availability: string } | null
   follow_up_available?: boolean
 }
+export const hostedDemo = import.meta.env.VITE_DATACLEAN_HOSTED === '1'
+export const uploadLimitLabel = hostedDemo ? '256 KiB' : '32 MiB'
+export const sessionExpired = 'dataclean-demo-expired'
 const headers = { 'X-DataClean-Client': 'workspace' }
+function checkSession(status: number) {
+  if (hostedDemo && status === 401) window.dispatchEvent(new Event(sessionExpired))
+}
 async function check(response: Response) {
   if (!response.ok) {
+    checkSession(response.status)
     const body = await response.json().catch(() => null)
     throw new Error(body?.error?.message || `Request failed (${response.status}).`)
   }
@@ -60,8 +67,8 @@ export async function post<T>(path: string, body: unknown): Promise<T> {
 }
 export function upload(file: File, sheet: number, progress: (value: number) => void) {
   return new Promise<Dataset>((resolve, reject) => {
-    if (!/\.(csv|xlsx)$/i.test(file.name) || file.size === 0 || file.size > 32 * 1024 * 1024) {
-      reject(new Error('Choose a nonempty CSV or XLSX file up to 32 MiB.'))
+    if (!/\.(csv|xlsx)$/i.test(file.name) || file.size === 0 || file.size > (hostedDemo ? 256 * 1024 : 32 * 1024 * 1024)) {
+      reject(new Error(`Choose a nonempty CSV or XLSX file up to ${uploadLimitLabel}.`))
       return
     }
     const request = new XMLHttpRequest()
@@ -72,8 +79,11 @@ export function upload(file: File, sheet: number, progress: (value: number) => v
     request.setRequestHeader('Content-Type', 'application/octet-stream')
     request.upload.onprogress = event => { if (event.lengthComputable) progress(event.loaded / event.total) }
     request.onerror = request.ontimeout = () => reject(new Error('Upload connection failed. Refresh datasets before retrying.'))
-    request.onload = () => request.status === 201 ? resolve(request.response)
-      : reject(new Error(request.response?.error?.message || 'Upload failed.'))
+    request.onload = () => {
+      checkSession(request.status)
+      if (request.status === 201) resolve(request.response)
+      else reject(new Error(request.response?.error?.message || 'Upload failed.'))
+    }
     request.send(file)
   })
 }

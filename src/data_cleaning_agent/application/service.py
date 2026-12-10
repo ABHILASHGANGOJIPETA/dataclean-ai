@@ -7,9 +7,8 @@ from time import perf_counter
 from uuid import UUID, uuid4
 
 from ..config import ConfigurationError, load_settings
-from ..ingestion.loader import IngestionError, load_dataset
+from ..ingestion.loader import IngestionError
 from ..planning.agent import Agent
-from ..planning.agent_cli import ScriptedProvider, _available
 from ..planning.contracts import Decision, Limits, State
 from ..planning.coverage import finding_coverage
 from ..planning.governed_run import GovernedRun, Grant
@@ -20,12 +19,11 @@ from ..reporting.profile_report import ProfileReport
 from ..reporting.workbook_export import LayoutUnavailable, export_preserving_layout
 from ..reporting.governance_report import explain_run
 from ..storage.backend import StorageError
-from ..storage.cloud_sync import sync_configured
 from ..storage.governance_models import digest, now
 from ..storage.ledger import Ledger, LedgerError
 from ..storage.rule_memory import RuleMemory, RuleSpec, schema_signature
 from .catalog import AppError, Catalog
-from .datasets import DatasetStore, UPLOAD_LIMIT, profile_view
+from .datasets import DatasetLimits, DatasetStore, profile_view
 
 ACTIVE = {"planning", "executing", "evaluating", "preview_ready", "awaiting_approval"}
 SESSION_LIMIT = 8
@@ -118,15 +116,17 @@ class ManualPlanner:
 
 
 class Application:
-    def __init__(self, root: Path, *, allow_live=False, allow_cloud=False, live_factory=None):
+    def __init__(self, root: Path, *, allow_live=False, allow_cloud=False, live_factory=None,
+                 dataset_limits: DatasetLimits = DatasetLimits(), workers: int = 2,
+                 slots: BoundedSemaphore | None = None):
         self.catalog = Catalog(root)
-        self.datasets = DatasetStore(self.catalog)
+        self.datasets = DatasetStore(self.catalog, dataset_limits)
         self.catalog.recover()
-        self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="cleaning-job")
-        self.slots = BoundedSemaphore(4)
+        self.pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="cleaning-job")
+        self.slots = slots if slots is not None else BoundedSemaphore(4)
         self.lock = RLock()
         self.sessions = {}
-        self.live_factory = live_factory or _available
+        self.live_factory = live_factory or self._configured_providers
         self.allow_live = allow_live
         self.allow_cloud = allow_cloud
         self.provider_checks = []
@@ -200,7 +200,7 @@ class Application:
         for alias, sheet in sheets.items():
             if not 0 <= sheet < len(item["sheets"]) or sheet == item["sheet"]:
                 raise AppError(422, "invalid_reference_worksheet")
-            data = load_dataset(self.datasets.source(item), sheet=sheet, max_bytes=UPLOAD_LIMIT)
+            data = self.datasets.read_source(self.datasets.source(item), sheet)
             if data.metadata.fingerprint != item["metadata"]["fingerprint"]:
                 raise AppError(409, "dataset_source_changed")
             result[alias] = data
@@ -257,12 +257,20 @@ class Application:
         if mode == "manual":
             return ManualPlanner(), None
         if mode == "mock":
+            from ..planning.agent_cli import ScriptedProvider
+
             return ScriptedProvider(), None
         providers, checks = self.live_factory()
         with self.lock:
             self.provider_checks = checks
             self.provider_checked_at = now().isoformat()
         return providers
+
+    @staticmethod
+    def _configured_providers():
+        from ..planning.agent_cli import _available
+
+        return _available()
 
     def start_plan(self, authority, key, request):
         require(authority, "execute")
@@ -706,6 +714,8 @@ class Application:
         run = self.catalog.run(authority.workspace, key)
         if run["state"] != "completed" or not run["ledger_id"]:
             raise AppError(409, "run_not_ready_for_cloud_projection")
+        from ..storage.cloud_sync import sync_configured
+
         return sync_configured(self.ledger(authority.workspace), UUID(run["ledger_id"]),
                                load_settings(), authority, enabled=True)
 

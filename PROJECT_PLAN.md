@@ -66,3 +66,8 @@ Stage 1 established the Python 3.13 virtual environment, Git repository, depende
 - The owner approved the final local portfolio release on December 10, 2026 and accepted the documented limits of offline Gemini and Groq verification and simulated Astra verification under a ₹0 budget.
 - The [verification report](docs/STAGE_8_VERIFICATION.md) records held-out evaluation, benchmark timings, secure file review, browser evidence and release-readiness findings.
 - The owner approved the [MIT License](LICENSE) and publication to the [DataClean AI GitHub repository](https://github.com/ABHILASHGANGOJIPETA/dataclean-ai). Development is complete. Final live verification for Gemini, Groq and Astra DB remains pending. [Publication checklist](docs/GITHUB_PUBLICATION.md)
+
+## Stage 9 · Hosted demo prepared locally
+
+- Prepare a separate deterministic public demo with temporary isolated workspaces and strict resource limits. Preserve the Windows local workflow and its persistent SQLite data.
+- Record browser acceptance, local resource measurements and the Render Free and Vercel Hobby setup in the [hosted demo guide](docs/HOSTED_DEMO.md). Public deployment and checks on the actual platform accounts await approval.

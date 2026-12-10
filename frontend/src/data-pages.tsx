@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, UploadCloud } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
-import { activeJob, get, post, upload, useAction, useApi, url, type Dataset, type History, type Plan, type Profile, type Row, type Run } from './api'
+import { activeJob, get, post, upload, uploadLimitLabel, useAction, useApi, url, type Dataset, type History, type Plan, type Profile, type Row, type Run } from './api'
 import { runPath, useWorkspace } from './scope'
 import { Alert, Badge, Chart, Details, Empty, Evidence, JsonInput, Metrics, Pager, Panel, QueryState, Table, score, sourceRow, words } from './ui'
 
@@ -92,7 +92,7 @@ export function Datasets() {
       }) }}>
         <label className="dropzone" onDragOver={event => event.preventDefault()} onDrop={event => {
           event.preventDefault(); if (!action.busy) setFile(event.dataTransfer.files[0])
-        }}><UploadCloud size={28}/><strong>{file?.name || 'Choose or drop a CSV or Excel workbook'}</strong><span>CSV or XLSX · Up to 32 MiB</span>
+        }}><UploadCloud size={28}/><strong>{file?.name || 'Choose or drop a CSV or Excel workbook'}</strong><span>CSV or XLSX · Up to {uploadLimitLabel}</span>
           <input aria-label="Source file" type="file" accept=".csv,.xlsx" disabled={action.busy} onChange={event => setFile(event.target.files?.[0])}/></label>
         {/\.xlsx$/i.test(file?.name ?? '') && <label className="field">Initial worksheet index (zero-based)<input type="number" min={0} max={2047} value={initialSheet} onChange={event => setInitialSheet(event.target.valueAsNumber)}/></label>}
         {uploading && <progress aria-label="Upload transfer" max={1} value={progress}/>}

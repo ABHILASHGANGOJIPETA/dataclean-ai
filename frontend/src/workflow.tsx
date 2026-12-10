@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Check, Play, RotateCcw, Sparkles, X } from 'lucide-react'
 import { Button, buttonClass } from './button'
-import { activeJob, post, useAction, useApi, type History, type Plan, type Row, type Run } from './api'
+import { activeJob, hostedDemo, post, useAction, useApi, type History, type Plan, type Row, type Run } from './api'
 import { runPath, useWorkspace } from './scope'
 import { Alert, Badge, Details, Empty, Evidence, JsonInput, Metrics, Panel, QueryState, SearchTable, Table, sourceRow, words } from './ui'
 
@@ -60,12 +60,12 @@ export function Recommendations() {
       <QueryState query={providers}/>
       {mode === 'auto' && providers.data?.live_enabled && <label className="check"><input type="checkbox" checked={confirm} onChange={event => setConfirm(event.target.checked)}/>
         Allow sending sanitized profiling context to external AI providers for this request</label>}
-      {(!providers.data?.live_enabled || !confirm || mode !== 'auto') && <p className="muted">Planning will run locally.</p>}
+      {(!providers.data?.live_enabled || !confirm || mode !== 'auto') && <p className="muted">{hostedDemo ? 'This demo uses deterministic local rules.' : 'Planning will run locally.'}</p>}
       <Details title="AI Engine Details">
         <label className="field">Planning mode<select value={mode} onChange={event => {
           setMode(event.target.value as typeof mode); setConfirm(false)
         }}><option value="auto">Automatic with explicit live consent</option><option value="manual">Deterministic local</option>
-          {!parent && <option value="mock">Scripted test provider</option>}</select></label>
+          {!hostedDemo && !parent && <option value="mock">Scripted test provider</option>}</select></label>
         {providers.data && <Evidence data={providers.data}/>}
         {view && <><p>{view.planning_seconds.toFixed(3)} s of planning · {view.generation_requests} provider requests</p><Table rows={view.attempts}/></>}
       </Details>

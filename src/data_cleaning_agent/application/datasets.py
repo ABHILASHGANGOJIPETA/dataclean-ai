@@ -1,5 +1,6 @@
 ﻿"""Safe local uploads and paginated projections of Stage 3 data."""
 from collections import Counter
+from dataclasses import dataclass
 import json
 from functools import lru_cache
 from pathlib import PureWindowsPath
@@ -19,6 +20,14 @@ UPLOAD_LIMIT = 32 * 1024 * 1024
 PROFILE_LIMIT = 256 * 1024 * 1024
 
 
+@dataclass(frozen=True)
+class DatasetLimits:
+    bytes: int = UPLOAD_LIMIT
+    rows: int = 100_000
+    columns: int = 256
+    count: int | None = None
+
+
 def filename(value):
     path = PureWindowsPath(value)
     if path.name != value or any(char in value for char in '\\/:*?"<>|') or any(ord(c) < 32 for c in value):
@@ -30,8 +39,13 @@ def filename(value):
 
 
 class DatasetStore:
-    def __init__(self, catalog):
+    def __init__(self, catalog, limits: DatasetLimits = DatasetLimits()):
         self.catalog = catalog
+        self.limits = limits
+
+    def read_source(self, path, sheet):
+        return load_dataset(path, sheet=sheet, max_bytes=self.limits.bytes,
+                            max_rows=self.limits.rows, max_columns=self.limits.columns)
 
     def allocate(self, suffix):
         key = str(uuid4())
@@ -43,7 +57,7 @@ class DatasetStore:
         return self.catalog.root / "datasets" / item["id"] / ("source" + item["suffix"])
 
     def load(self, item):
-        data = load_dataset(self.source(item), sheet=item["sheet"], max_bytes=UPLOAD_LIMIT)
+        data = self.read_source(self.source(item), item["sheet"])
         from ..ingestion.loader import SourceMetadata
 
         if data.metadata != SourceMetadata.model_validate(item["metadata"]):
@@ -51,10 +65,12 @@ class DatasetStore:
         return data
 
     def register(self, key, path, name, authority, sheet=0):
-        sheets = discover_sheets(path, max_bytes=UPLOAD_LIMIT) if path.suffix == ".xlsx" else ()
+        if self.limits.count is not None and len(self.catalog.datasets(authority.workspace)) >= self.limits.count:
+            raise AppError(429, "demo_dataset_limit")
+        sheets = discover_sheets(path, max_bytes=self.limits.bytes) if path.suffix == ".xlsx" else ()
         if sheets and not 0 <= sheet < len(sheets) or not sheets and sheet:
             raise AppError(422, "worksheet_not_found")
-        dataset = load_dataset(path, sheet=sheet, max_bytes=UPLOAD_LIMIT)
+        dataset = self.read_source(path, sheet)
         with self.catalog.tx() as db:
             insert_dataset(db, key, authority, name, path.suffix, sheet, sheets, dataset.metadata)
         return self.catalog.dataset(authority.workspace, key)
