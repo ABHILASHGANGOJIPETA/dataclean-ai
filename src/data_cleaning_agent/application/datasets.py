@@ -26,6 +26,7 @@ class DatasetLimits:
     rows: int = 100_000
     columns: int = 256
     count: int | None = None
+    cells: int | None = None
 
 
 def filename(value):
@@ -45,7 +46,7 @@ class DatasetStore:
 
     def read_source(self, path, sheet):
         return load_dataset(path, sheet=sheet, max_bytes=self.limits.bytes,
-                            max_rows=self.limits.rows, max_columns=self.limits.columns)
+                            max_rows=self.limits.rows, max_columns=self.limits.columns, max_cells=self.limits.cells)
 
     def allocate(self, suffix):
         key = str(uuid4())

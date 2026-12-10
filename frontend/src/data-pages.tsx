@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, UploadCloud } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
-import { activeJob, get, post, upload, uploadLimitLabel, useAction, useApi, url, type Dataset, type History, type Plan, type Profile, type Row, type Run } from './api'
+import { activeJob, fileSize, get, hostedDemo, post, upload, useUploadLimits, useAction, useApi, url, type Dataset, type History, type Plan, type Profile, type Row, type Run } from './api'
 import { runPath, useWorkspace } from './scope'
 import { Alert, Badge, Chart, Details, Empty, Evidence, JsonInput, Metrics, Pager, Panel, QueryState, Table, score, sourceRow, words } from './ui'
 
@@ -63,6 +63,7 @@ interface Preview { columns: {id:string; name:string}[]; rows: {id:string;values
 
 export function Datasets() {
   const { dataset, chooseDataset, runs, datasets } = useWorkspace()
+  const limits = useUploadLimits()
   const [file, setFile] = useState<File>()
   const [progress, setProgress] = useState(0)
   const [uploading, setUploading] = useState(false)
@@ -82,21 +83,23 @@ export function Datasets() {
   const types = new Map(profile.data?.columns.map(column => [column.column_id, column.inferred_type]))
   return <>
     <Panel title="Upload a source file">
-      <form className="stack" onSubmit={event => { event.preventDefault(); if (file) void action.act(async () => {
+      <form className="stack" onSubmit={event => { event.preventDefault(); if (file && (!hostedDemo || limits.data)) void action.act(async () => {
         setProgress(0)
         setUploading(true)
         try {
-          const item = await upload(file, initialSheet, setProgress)
+          const item = await upload(file, initialSheet, setProgress, limits.data?.upload_limit_bytes)
           chooseDataset(item.id)
         } finally { setUploading(false) }
       }) }}>
         <label className="dropzone" onDragOver={event => event.preventDefault()} onDrop={event => {
           event.preventDefault(); if (!action.busy) setFile(event.dataTransfer.files[0])
-        }}><UploadCloud size={28}/><strong>{file?.name || 'Choose or drop a CSV or Excel workbook'}</strong><span>CSV or XLSX · Up to {uploadLimitLabel}</span>
+        }}><UploadCloud size={28}/><strong>{file?.name || 'Choose or drop a CSV or Excel workbook'}</strong><span>CSV or XLSX{limits.data ? ' · Up to ' + fileSize(limits.data.upload_limit_bytes) : hostedDemo ? '' : ' · Up to 32 MiB'}</span>
           <input aria-label="Source file" type="file" accept=".csv,.xlsx" disabled={action.busy} onChange={event => setFile(event.target.files?.[0])}/></label>
-        {/\.xlsx$/i.test(file?.name ?? '') && <label className="field">Initial worksheet index (zero-based)<input type="number" min={0} max={2047} value={initialSheet} onChange={event => setInitialSheet(event.target.valueAsNumber)}/></label>}
-        {uploading && <progress aria-label="Upload transfer" max={1} value={progress}/>}
-        <div><Button type="submit" variant="primary" loading={uploading} disabled={!file || action.busy}>Upload file</Button></div>
+        {limits.data && <p className="muted">Up to {limits.data.row_limit.toLocaleString()} data rows, {limits.data.column_limit} columns and {limits.data.worksheet_cell_limit.toLocaleString()} cells per worksheet. XLSX can have {limits.data.worksheet_limit} worksheets and {limits.data.workbook_cell_limit.toLocaleString()} cells total.</p>}
+        {hostedDemo && !limits.data && <QueryState query={limits}/>}
+        {/\.xlsx$/i.test(file?.name ?? '') && <label className="field">Initial worksheet index (zero-based)<input type="number" min={0} max={(limits.data?.worksheet_limit ?? 2048) - 1} value={initialSheet} onChange={event => setInitialSheet(event.target.valueAsNumber)}/></label>}
+        {uploading && <div role="status">{progress < 1 ? 'Transferring file' : 'Validating file and reading worksheet'} <progress aria-label="Upload transfer" max={1} value={progress}/></div>}
+        <div><Button type="submit" variant="primary" loading={uploading} disabled={!file || action.busy || (hostedDemo && !limits.data)}>Upload file</Button></div>
       </form>
       <Alert error={action.error}/>
     </Panel>
@@ -111,7 +114,7 @@ export function Datasets() {
             chooseDataset(item.id)
           })}>Open worksheet</Button></div>}
         <form className="toolbar" onSubmit={event => { event.preventDefault(); setPage(0); setAppliedRow(row) }}>
-          <label className="field">Find source row<input type="number" min={2} max={100001} value={row} onChange={event => setRow(event.target.value)}/></label><Button type="submit">Find row</Button></form>
+          <label className="field">Find source row<input type="number" min={2} max={(limits.data?.row_limit ?? 100000) + 1} value={row} onChange={event => setRow(event.target.value)}/></label><Button type="submit">Find row</Button></form>
         <p className="muted">Source row numbers include the header. Empty cells show as Missing. Values remain masked.</p>
         <QueryState query={preview}/><QueryState query={profile}/>
         {preview.data && <><Table fields={[[ 'row','Source row'], ...preview.data.columns.map(({id,name}) => [id, (name || id) + (types.has(id) ? ' · ' + types.get(id) : '')] as [string,string])]}

@@ -36,7 +36,14 @@ export interface History {
   follow_up_available?: boolean
 }
 export const hostedDemo = import.meta.env.VITE_DATACLEAN_HOSTED === '1'
-export const uploadLimitLabel = hostedDemo ? '256 KiB' : '32 MiB'
+export interface UploadLimits {
+  upload_limit_bytes: number; row_limit: number; column_limit: number
+  worksheet_limit: number; worksheet_cell_limit: number; workbook_cell_limit: number
+}
+export const fileSize = (bytes: number) => bytes >= 1024 * 1024 ? `${bytes / (1024 * 1024)} MiB` : `${bytes / 1024} KiB`
+export function useUploadLimits() {
+  return useApi<UploadLimits>(hostedDemo ? '/upload-limits' : undefined)
+}
 export const sessionExpired = 'dataclean-demo-expired'
 const headers = { 'X-DataClean-Client': 'workspace' }
 function checkSession(status: number) {
@@ -60,15 +67,16 @@ export function url(path: string, params: Record<string, string | number | boole
 export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await check(await fetch('/api' + path, { headers, signal }))).json()
 }
-export async function post<T>(path: string, body: unknown): Promise<T> {
+export async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   return (await check(await fetch('/api' + path, {
-    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
   }))).json()
 }
-export function upload(file: File, sheet: number, progress: (value: number) => void) {
+export function upload(file: File, sheet: number, progress: (value: number) => void, hostedLimit?: number) {
+  const limit = hostedLimit ?? 32 * 1024 * 1024
   return new Promise<Dataset>((resolve, reject) => {
-    if (!/\.(csv|xlsx)$/i.test(file.name) || file.size === 0 || file.size > (hostedDemo ? 256 * 1024 : 32 * 1024 * 1024)) {
-      reject(new Error(`Choose a nonempty CSV or XLSX file up to ${uploadLimitLabel}.`))
+    if (!/\.(csv|xlsx)$/i.test(file.name) || file.size === 0 || file.size > limit) {
+      reject(new Error(`Choose a nonempty CSV or XLSX file up to ${fileSize(limit)}.`))
       return
     }
     const request = new XMLHttpRequest()
@@ -78,7 +86,10 @@ export function upload(file: File, sheet: number, progress: (value: number) => v
     request.setRequestHeader('X-DataClean-Client', 'workspace')
     request.setRequestHeader('Content-Type', 'application/octet-stream')
     request.upload.onprogress = event => { if (event.lengthComputable) progress(event.loaded / event.total) }
-    request.onerror = request.ontimeout = () => reject(new Error('Upload connection failed. Refresh datasets before retrying.'))
+    request.onerror = () => reject(new Error('Upload connection failed. Refresh datasets before retrying.'))
+    request.ontimeout = () => reject(new Error(hostedDemo
+      ? 'The demo may still be waking up or validating the file. Check your datasets before retrying.'
+      : 'Upload connection failed. Refresh datasets before retrying.'))
     request.onload = () => {
       checkSession(request.status)
       if (request.status === 201) resolve(request.response)

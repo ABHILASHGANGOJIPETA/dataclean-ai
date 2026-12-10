@@ -23,7 +23,7 @@ from starlette.datastructures import MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from apps.api import create_app, problem
-from apps.hosted_limits import DEMO_LIMITS, DemoApplication
+from apps.hosted_limits import DEMO_LIMITS, DemoApplication, upload_limits
 from data_cleaning_agent.application.catalog import AppError
 from data_cleaning_agent.storage.governance_models import Authority
 
@@ -145,13 +145,14 @@ class HostedBoundary:
             await deny(429, "demo_rate_limit")
             return
         session = sessions.lookup(request)
-        if path != "/api/session" and session is None:
+        if path not in {"/api/session", "/api/upload-limits"} and session is None:
             await deny(401, "demo_session_expired")
             return
         if session and not within_limit(session.requests, sessions.clock(), 60, 180):
             await deny(429, "demo_rate_limit")
             return
-        limit = DEMO_LIMITS.bytes if path == "/api/datasets" and method == "POST" else JSON_BYTES
+        upload = path == "/api/datasets" and method == "POST"
+        limit = DEMO_LIMITS.bytes if upload else JSON_BYTES
         if len(scope["query_string"]) > 2048:
             await deny(413, "payload_too_large")
             return
@@ -160,7 +161,7 @@ class HostedBoundary:
             await deny(413, "payload_too_large")
             return
         received = 0
-        deadline = monotonic() + 20
+        deadline = monotonic() + (30 if upload else 20)
 
         async def bounded_receive():
             nonlocal received
@@ -184,11 +185,28 @@ class HostedBoundary:
             session.in_flight += 1
         try:
             if heavy:
-                async with sessions.expensive:
+                try:
+                    await asyncio.wait_for(sessions.expensive.acquire(), timeout=8)
+                except TimeoutError:
+                    await deny(429, "demo_processing_busy")
+                    return
+                try:
                     if session and session.expires <= sessions.clock():
                         await deny(401, "demo_session_expired")
+                    elif upload or "/downloads/" in path or path.endswith("/sheet"):
+                        # The foreground lock excludes other job submissions until
+                        # this request finishes. A running job retains its slot.
+                        if not sessions.slots.acquire(blocking=False):
+                            await deny(429, "demo_processing_busy")
+                            return
+                        try:
+                            await self.app(scope, bounded_receive, protected_send)
+                        finally:
+                            sessions.slots.release()
                     else:
                         await self.app(scope, bounded_receive, protected_send)
+                finally:
+                    sessions.expensive.release()
             else:
                 await self.app(scope, bounded_receive, protected_send)
         finally:
@@ -238,6 +256,10 @@ def create_hosted_app(origin: str, backend_host: str, *, clock: Callable[[], flo
     @app.get("/api/session")
     async def session_status(request: Request):
         return {"active": request.app.state.demo_sessions.lookup(request) is not None}
+
+    @app.get("/api/upload-limits")
+    async def limits():
+        return upload_limits()
 
     @app.post("/api/session")
     async def session_start(request: Request):

@@ -1,4 +1,6 @@
 """Resource limits and local-only application services for the hosted demo."""
+from dataclasses import dataclass
+from hashlib import file_digest
 from itertools import chain
 from pathlib import Path
 import re
@@ -16,16 +18,28 @@ from data_cleaning_agent.application.datasets import DatasetLimits, DatasetStore
 from data_cleaning_agent.application.service import Application
 from data_cleaning_agent.ingestion.loader import IngestionError
 from data_cleaning_agent.profiling.configuration import ProfilingConfig
+from data_cleaning_agent.profiling.values import missing_kind
 from data_cleaning_agent.storage.governance_models import Authority
 
-DEMO_LIMITS = DatasetLimits(bytes=256 * 1024, rows=300, columns=12, count=4)
-WORKBOOK_EXPANSION = 4 * 1024 * 1024
+MAX_SHEETS = 10
+SHEET_CELLS = 30_000
+DEMO_LIMITS = DatasetLimits(bytes=1024 * 1024, rows=5000, columns=50, count=4, cells=SHEET_CELLS)
+WORKBOOK_CELLS = 60_000
+WORKBOOK_EXPANSION = 8 * 1024 * 1024
+SHEET_TEXT_CHARS = 1024 * 1024
 MAX_RUNS = 6
+WORKSPACE_PLAN_CELLS = 90_000
+
+
+def upload_limits() -> dict[str, int]:
+    return {"upload_limit_bytes": DEMO_LIMITS.bytes, "row_limit": DEMO_LIMITS.rows,
+            "column_limit": DEMO_LIMITS.columns, "worksheet_limit": MAX_SHEETS,
+            "worksheet_cell_limit": SHEET_CELLS, "workbook_cell_limit": WORKBOOK_CELLS}
 
 
 def bound_workbook(path: Path) -> None:
     """Preflight every sheet, including sheets opened only during layout export."""
-    sheets = area = 0
+    sheets = workbook_cells = 0
     try:
         with ZipFile(path) as archive:
             entries = archive.infolist()
@@ -62,24 +76,44 @@ def bound_workbook(path: Path) -> None:
                     if root.tag.rsplit("}", 1)[-1] != "worksheet":
                         continue
                     sheets += 1
-                    if sheets > 4:
+                    if sheets > MAX_SHEETS:
                         raise AppError(413, "demo_worksheet_limit")
+                    height = width = cells = merged = used = 0
                     for event, node in nodes:
                         name = node.tag.rsplit("}", 1)[-1]
                         if event == "end":
+                            if name == "row":
+                                root.clear()
                             node.clear()
                             continue
-                        if name == "row" and int(node.get("r", 0)) > DEMO_LIMITS.rows + 1:
-                            raise AppError(413, "demo_worksheet_limit")
+                        if name == "row":
+                            row = int(node.get("r", 0))
+                            if row < 1:
+                                raise ValueError("Missing worksheet row coordinate")
+                            height = max(height, row)
+                            if height > DEMO_LIMITS.rows + 1:
+                                raise AppError(413, "demo_worksheet_limit")
+                        if name == "c":
+                            cells += 1
                         ref = node.get("r") if name == "c" else node.get("ref") if name in {"dimension", "mergeCell"} else None
+                        if name in {"c", "mergeCell"} and not ref:
+                            raise ValueError("Missing worksheet cell coordinate")
                         if ref:
                             left, top, right, bottom = range_boundaries(ref)
-                            if None in (left, top, right, bottom) or right > DEMO_LIMITS.columns or bottom > DEMO_LIMITS.rows + 1:
+                            if (None in (left, top, right, bottom) or not 1 <= left <= right <= DEMO_LIMITS.columns
+                                    or not 1 <= top <= bottom <= DEMO_LIMITS.rows + 1):
                                 raise AppError(413, "demo_worksheet_limit")
+                            height, width = max(height, bottom), max(width, right)
                             if name == "mergeCell":
-                                area += (right - left + 1) * (bottom - top + 1)
-                                if area > DEMO_LIMITS.rows * DEMO_LIMITS.columns * 2:
-                                    raise AppError(413, "demo_worksheet_limit")
+                                merged += (right - left + 1) * (bottom - top + 1)
+                        # Headers don't count toward the data rectangle. Also bound
+                        # repeated physical cells and work caused by overlapping merges.
+                        used = max(max(0, height - 1) * width, max(0, cells - width), merged)
+                        if used > SHEET_CELLS:
+                            raise AppError(413, "demo_worksheet_cells")
+                    workbook_cells += used
+                    if workbook_cells > WORKBOOK_CELLS:
+                        raise AppError(413, "demo_workbook_cells")
     except AppError:
         raise
     except (BadZipFile, DefusedXmlException, ParseError, StopIteration, ValueError, RuntimeError, OSError):
@@ -87,6 +121,10 @@ def bound_workbook(path: Path) -> None:
 
 
 class DemoDatasetStore(DatasetStore):
+    def __init__(self, catalog, limits):
+        super().__init__(catalog, limits)
+        self.masked_previews: dict[str, MaskedPreview] = {}
+
     def cached_report(self, item):
         # Keep temporary profiles out of the process-wide local workspace cache.
         return self.report(item)
@@ -99,9 +137,49 @@ class DemoDatasetStore(DatasetStore):
     def read_source(self, path, sheet):
         dataset = super().read_source(path, sheet)
         values = (value for row in dataset.frame.itertuples(index=False, name=None) for value in row)
-        if any(isinstance(value, str) and len(value) > 1024 for value in chain(dataset.headers, values)):
-            raise AppError(413, "demo_cell_limit")
+        text_chars = 0
+        for value in chain(dataset.headers, values):
+            if isinstance(value, str):
+                if len(value) > 1024:
+                    raise AppError(413, "demo_cell_limit")
+                text_chars += len(value)
+                if text_chars > SHEET_TEXT_CHARS:
+                    raise AppError(413, "demo_sheet_text_limit")
         return dataset
+
+    def preview(self, item, offset: int, limit: int, *, source_row: int | None = None):
+        key = item["id"]
+        cached = self.masked_previews.get(key)
+        if cached is None:
+            dataset = self.load(item)
+            cached = MaskedPreview(
+                columns=[{"id": col, "name": str(name)[:120] if name is not None else ""}
+                         for col, name in zip(dataset.column_ids, dataset.headers)],
+                ids=dataset.row_ids,
+                missing=tuple(bytes(missing_kind(value) is not None for value in row)
+                              for row in dataset.frame.itertuples(index=False, name=None)),
+            )
+            self.masked_previews[key] = cached
+        else:
+            with self.source(item).open("rb") as stream:
+                if file_digest(stream, "sha256").hexdigest() != item["metadata"]["fingerprint"]:
+                    raise AppError(409, "dataset_source_changed")
+        start, total = offset, len(cached.ids)
+        if source_row is not None:
+            start = source_row - 2
+            total = int(0 <= start < total)
+            limit = int(offset < total)
+        return {"offset": offset, "limit": limit, "total": total, "columns": cached.columns,
+                "rows": [{"id": cached.ids[index],
+                          "values": [None if missing else "[masked]" for missing in cached.missing[index]]}
+                         for index in range(start, min(start + limit, len(cached.ids)))]}
+
+
+@dataclass(frozen=True)
+class MaskedPreview:
+    columns: list[dict[str, str]]
+    ids: tuple[str, ...]
+    missing: tuple[bytes, ...]
 
 
 class DemoApplication(Application):
@@ -126,8 +204,14 @@ class DemoApplication(Application):
         if request.mode not in {"auto", "manual"} or request.confirm_live:
             raise AppError(403, "demo_offline_only")
         with self.lock:
-            if len(self.catalog.runs(authority.workspace)) >= MAX_RUNS:
+            runs = self.catalog.runs(authority.workspace)
+            if len(runs) >= MAX_RUNS:
                 raise AppError(429, "demo_run_limit")
+            sizes = {item["id"]: item["metadata"]["rows"] * item["metadata"]["columns"]
+                     for item in self.catalog.datasets(authority.workspace)}
+            prior_cells = sum(sizes.get(run["dataset_id"], 0) for run in runs)
+            if prior_cells + sizes.get(str(key), 0) > WORKSPACE_PLAN_CELLS:
+                raise AppError(429, "demo_plan_cells")
             request = request.model_copy(update={"iteration_limit": min(request.iteration_limit, 3),
                                                  "affected_record_limit": min(request.affected_record_limit, 500)})
             return super().start_plan(authority, key, request)

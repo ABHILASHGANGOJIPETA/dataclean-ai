@@ -34,7 +34,16 @@ MESSAGES = {
     "demo_rate_limit": "The demo request limit was reached. Wait a minute before retrying.",
     "demo_session_expired": "The temporary workspace expired or the service restarted. Start a new session.",
     "demo_offline_only": "The public demo uses deterministic planning only.",
-    "demo_worksheet_limit": "Each worksheet must fit within 300 data rows and 12 columns. Use at most four worksheets.",
+    "demo_worksheet_limit": "The workbook exceeds the worksheet count, row, or column limit shown on the upload screen.",
+    "demo_worksheet_cells": "A worksheet exceeds the cell budget. Use fewer rows or columns.",
+    "demo_workbook_cells": "The workbook exceeds the combined worksheet cell budget. Split it into smaller files.",
+    "demo_xlsx_expansion_limit": "The workbook expands beyond the hosted archive limits. Split the workbook or simplify its formatting.",
+    "demo_processing_busy": "The demo is processing another request. Wait for it to finish, then try again.",
+    "demo_plan_cells": "This workspace reached its total cleaning-plan cell budget. Download your results before the session expires.",
+    "demo_row_limit": "The CSV has more data rows than allowed. Reduce the row count or split the file.",
+    "demo_column_limit": "The CSV has too many columns or no header. Check the column limit on the upload screen.",
+    "demo_cell_limit": "A cell is longer than 1,024 characters. Shorten the text before uploading.",
+    "demo_sheet_text_limit": "The worksheet contains too much text for the public demo. Split it into smaller sheets.",
     "demo_embedded_workbook_content": "The public demo accepts workbooks without embedded images, objects or controls.",
     "business_report_not_ready": "This report does not have enough recorded evidence yet. Check report availability for this run.",
     "business_report_busy": "Another report is being generated. Wait a moment and try again.",
@@ -164,6 +173,13 @@ def create_app(root: Path | None = None, *, allow_live=None, allow_cloud=None, l
 
     @app.exception_handler(IngestionError)
     async def invalid_data(request, exc):
+        if hosted:
+            if str(exc) == "CSV exceeds the row limit.":
+                return problem(422, "demo_row_limit")
+            if str(exc) == "CSV has no header or exceeds the column limit.":
+                return problem(422, "demo_column_limit")
+            if str(exc) in {"CSV exceeds the cell limit.", "Worksheet exceeds the cell limit."}:
+                return problem(413, "demo_worksheet_cells")
         return problem(422, "invalid_dataset")
 
     @app.exception_handler(LedgerError)

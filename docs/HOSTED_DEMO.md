@@ -10,13 +10,15 @@ The demo uses deterministic planning. Gemini, Groq, scripted test mode and Astra
 
 | Resource | Public limit |
 | --- | --- |
-| CSV/XLSX upload | 256 KiB, 300 data rows and 12 columns |
-| XLSX archive | 4 worksheets, 128 entries, 4 MiB expanded, with dimensions checked for every worksheet. Embedded images, objects and controls are rejected. |
-| Text size | 1,024 characters per selected cell |
-| Workspace | 30 minutes from creation, up to 4 dataset records and 6 runs |
+| CSV/XLSX upload | 1 MiB, 5,000 data rows, 50 columns and 30,000 data cells per worksheet or CSV |
+| XLSX archive | Up to 10 worksheets and 60,000 cells total. Maximum 128 archive entries and 8 MiB expanded. Dimensions, physical cells and merge ranges are checked on every worksheet. Embedded images, objects and controls are rejected. |
+| Text size | 1,024 characters per selected cell and 1,048,576 text characters per selected or reference worksheet |
+| Workspace | 30 minutes from creation, up to 4 dataset records and 6 runs, with a combined 90,000 source cells charged across cleaning plans |
 | Shared API | 3 sessions, 12 new sessions per 30 minutes, 360 requests per minute, 8 admitted requests at a time |
 | Per-session requests | 180 per minute |
-| Processing | 1 background profiling, planning, or execution job across sessions. Heavy foreground requests are serialized. |
+| Processing | One background profiling, planning or execution job across sessions. Uploads, worksheet changes and downloads use the same slot. Heavy foreground requests wait up to eight seconds to be admitted. An upload has a 30-second body deadline and a 10-second idle read limit. |
+
+Cell limits are applied together. A 5,000-row sheet can contain up to six columns, and a 50-column sheet can contain up to 600 data rows. The workbook budget counts the rectangle occupied by each worksheet, so distant populated or formatted cells can count even when the cells in between are blank. The upload form reads these limits from the hosted API. Cold starts can require retrying the session or refreshing the upload limits.
 
 Each workspace has separate temporary files and SQLite storage. The browser receives an HTTP-only, Secure, SameSite Strict cookie. The API checks the cookie, exact browser origin for mutations, and workspace scope independently of Vercel. Reports and downloads use the same authorization. The app sends private, no-store headers on API responses. There is no cross-origin CORS allowlist because the website calls the API through a same-origin Vercel rewrite. The direct Render URL exposes readiness at `/health`; it is intentionally not a second application origin.
 
@@ -77,7 +79,51 @@ npm.cmd run e2e -- hosted.spec.ts
 
 The browser test saves synthetic evidence under the ignored `data/stage9-hosted-browser` directory. For measurements, restart the loopback hosted API to free all three slots, then run `.\.venv\Scripts\python.exe -m apps.verify_hosted_resources` from the root. The script occupies three sessions until they expire and reports timings for 20 and 300 rows. Run it only against a disposable test workspace.
 
+### Upgrade an existing deployment after approval
+
+1. Push the approved revision only to `stage9-hosted`. In Render, select **Manual Deploy → Deploy latest commit** for that branch. Keep the existing Free instance, commands and environment values. Wait for `/health`, then check the new limits through the endpoint below.
+2. In Vercel, wait for the production deployment of the same branch, or manually redeploy that revision. Keep the existing Hobby project, production domain, and rewrite. Render must be ready before testing uploads with the new frontend.
+3. Visit the existing production site. Test a small synthetic CSV, then a representative larger file within both cell budgets. Verify creation of a cleaning plan, approval and download. Watch Render memory and restart events, and use the previous deployment if the service exceeds its limits. Existing hosted workspaces expire on the backend restart.
+
+```sh
+curl -H "X-DataClean-Client: workspace" https://dataclean-ai-19tn.onrender.com/api/upload-limits
+```
+
 ## Measured baseline
+
+### Stage 9.1 capacity
+
+The measurements below come from loopback Windows runs with Python 3.13.14. The benchmark pinned the API interpreter to one logical CPU and alternated 20 ms running with 180 ms suspended to approximate a 0.1-CPU allowance. It sampled the larger of combined working set and private memory for the API process tree and used a 440 MiB stop guard. This is a local simulation. Render Linux CPU scheduling, process memory and proxy behavior remain to be checked after release. [Render compute plans](https://render.com/docs/compute-plans)
+
+| Synthetic input | Upload | Profile | Plan and preview | Review, execute and validate, including prepared exports | PDF | Standard Excel download | Layout Excel download | Total measured stages |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CSV 300 × 12 | 0.21 | 1.49 | 3.87 | 5.25 | 14.15 | 0.20 | — | 25.17 |
+| CSV 450 × 50 | 0.23 | 6.01 | 3.25 | 10.68 | 2.61 | 0.20 | — | 22.98 |
+| XLSX 1,000 × 30, 2 sheets | 12.66 | 17.29 | 13.79 | 40.13 | 7.74 | 0.40 | 0.03 | 92.05 |
+| XLSX 2,500 × 12, 2 sheets | 36.28 | 37.57 | 31.03 | 71.85 | 12.68 | 0.02 | 0.20 | 189.63 |
+| CSV 5,000 × 6 | 0.42 | 8.65 | 5.18 | 39.30 | 16.97 | 0.22 | — | 70.73 |
+| XLSX 5,000 × 6, 1 sheet | 41.28 | 55.69 | 45.54 | 45.93 | 5.74 | 0.21 | 0.21 | 194.61 |
+| XLSX 600 × 10, 10 sheets | 19.05 | 9.45 | 10.12 | 45.14 | 4.76 | 0.22 | 0.41 | 89.14 |
+| CSV 600 × 50 | 0.43 | 13.53 | 2.57 | 21.29 | 15.54 | 0.20 | — | 53.56 |
+| Text CSV 600 × 50, 1,026,423 bytes | 2.71 | 30.29 | 9.39 | 48.33 | 24.42 | 0.62 | — | 115.75 |
+
+Times are seconds. Totals sum the named API stages and include waits for background work. They exclude fixture creation, UI navigation and dataset browsing. Render and Vercel were not used for the benchmarks. Each valid case used an exact duplicate and completed one reviewed cleaning operation. **9/9 valid workflows completed, and 3/3 over-budget shapes were rejected.** The highest sampled process memory was **240.39 MiB**, in the three-workspace batch containing the ten-sheet workbook. The stop guard did not trigger. This is a fixture result, with no guarantee for all combinations of source data, rules, reports and retained runs.
+
+The first masked preview of the near-limit text CSV took 2.68 seconds and the next page took 0.20 seconds. Hosted previews cache only column labels, row identifiers and the missing-value mask. The original file fingerprint is checked before a cached page is returned. Profile requests still reuse results for the same revision and configuration. Planning retains the hosted fuzzy-comparison and affected-record budgets, so a large input can produce findings that need smaller cleaning batches or the local application. Original-layout export still depends on the workbook's supported features.
+
+For reproduction, install the local development dependencies, the hosted dependencies, and `psutil` in the development venv, then run from the repository root:
+
+```powershell
+$env:PYTHONPATH = 'src'
+.\.venv\Scripts\python.exe -m apps.simulate_hosted_capacity --case 300 12 0 --case 450 50 0 --case 1000 30 2 --case 2500 12 2 --case 5000 6 0 --case 5000 6 1 --case 600 10 10 --case 600 50 0 --case 5000 50 0
+.\.venv\Scripts\python.exe -m apps.simulate_hosted_capacity --case 600 50 0 --text-width 34
+```
+
+The third case argument is the number of worksheets, with zero indicating CSV. Fixtures are generated in memory. The benchmark opens only loopback connections. The demo has no automatic keep-alive requests.
+
+Stage 9.1 regression verification passed 141 Python tests, 4 frontend tests, 7 local Chrome tests, and 1 hosted Chrome test, along with TypeScript, the hosted production build, and `pip check`. The hosted checks covered two isolated users, simultaneous admission attempts, busy-job responses, expiry cleanup, and the backend-supplied limits shown on the upload screen.
+
+### Stage 9 original verification
 
 Local verification recorded 140 Python regression tests, 4 frontend tests, 7 local Chrome regression tests, and 1 hosted Chrome test passing. TypeScript, both production bundle builds and the development virtual environment’s `pip check` passed. The hosted Chrome test checked the Content Security Policy, all eight pages, desktop light and mobile dark, CSV and reference-sheet XLSX uploads, approval enforcement, deterministic cleaning, PDF preview and download, original-layout XLSX download, and cross-session access. The hosted Python tests checked cookie lifetime, origin enforcement, cleanup, shared job capacity, size and archive guards, and rate limiting.
 

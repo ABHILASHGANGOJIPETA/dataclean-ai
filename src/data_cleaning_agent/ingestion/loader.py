@@ -133,7 +133,7 @@ def discover_sheets(path: Path, *, max_bytes: int = 32 * 1024 * 1024) -> tuple[s
         workbook.close()
 
 
-def _read_csv(data: bytes, delimiter: str | None, max_rows: int, max_columns: int):
+def _read_csv(data: bytes, delimiter: str | None, max_rows: int, max_columns: int, max_cells: int | None):
     reader, encoding, delimiter = _csv(data, delimiter)
     try:
         headers = next(reader, [])
@@ -143,6 +143,8 @@ def _read_csv(data: bytes, delimiter: str | None, max_rows: int, max_columns: in
         for row in reader:
             if len(rows) >= max_rows:
                 raise IngestionError("CSV exceeds the row limit.")
+            if max_cells is not None and (len(rows) + 1) * len(headers) > max_cells:
+                raise IngestionError("CSV exceeds the cell limit.")
             if row and len(row) != len(headers):
                 raise IngestionError(f"CSV record {len(rows) + 2} has the wrong number of fields.")
             rows.append(row or [""] * len(headers))
@@ -209,15 +211,18 @@ def _read_xlsx(data: bytes, sheet: str | int, max_rows: int, max_columns: int):
 def load_dataset(
     path: Path, *, sheet: str | int = 0, delimiter: str | None = None,
     max_bytes: int = 32 * 1024 * 1024, max_rows: int = 100_000, max_columns: int = 256,
+    max_cells: int | None = None,
 ) -> Dataset:
     """Keep CSV fields as text and Excel cells as OpenPyXL exposes them."""
     data, suffix = _source(path, max_bytes)
     encoding = selected_delimiter = sheet_index = None
     formulas = []
     if suffix == ".csv":
-        headers, rows, encoding, selected_delimiter = _read_csv(data, delimiter, max_rows, max_columns)
+        headers, rows, encoding, selected_delimiter = _read_csv(data, delimiter, max_rows, max_columns, max_cells)
     else:
         headers, rows, sheet_index, formulas = _read_xlsx(data, sheet, max_rows, max_columns)
+        if max_cells is not None and len(headers) * len(rows) > max_cells:
+            raise IngestionError("Worksheet exceeds the cell limit.")
     if not headers or not rows:
         raise IngestionError("A dataset requires a header and at least one data row.")
     fingerprint = sha256(data).hexdigest()
